@@ -47,3 +47,59 @@ evals/          Golden evaluation dataset (golden.jsonl) and release-gate runner
 demos/          Demo script and runaway loop prevention example
 tests/          End-to-end test suite (MCP transport, API, UI, LLM fallbacks)
 data/           Synthetic customers, transactions, and dispute policy configuration
+
+```
+
+---
+
+## Quick Start (No API Key Required)
+
+By default, the project runs with `MODEL=offline`, using lightweight rule-based stubs so you can exercise the full state machine and tests locally without an API key.
+
+### Using `uv` (recommended)
+```bash
+uv sync
+uv run pytest                          # Run all 23 tests
+uv run python -m evals.run_evals       # Run 17 golden evaluation cases
+uv run streamlit run app/ui.py         # Launch UI at http://localhost:8501
+```
+
+### Using `pip` / `venv`
+```bash
+python -m venv .venv
+.venv\Scripts\activate                 # Windows (use `source .venv/bin/activate` on Linux/macOS)
+pip install -r requirements.txt
+pytest
+python -m evals.run_evals
+streamlit run app/ui.py
+```
+
+### Connecting a Live LLM
+```bash
+copy .env.example .env                 # Add your MODEL and API key in .env
+uv run python scripts/smoke_llm.py     # Verify connectivity with two lightweight calls
+```
+
+---
+
+## Additional Run Modes
+
+* **FastAPI Server:** `uv run uvicorn app.api:app` (interactive docs at `/docs`)
+* **MCP Transport:** Set `TOOL_TRANSPORT=mcp` to route tool calls through `mcp_server/server.py` over `stdio`.
+* **Failure-Gate Demo:** Run `NAIVE_PLAN=1 uv run python -m evals.run_evals` to see the evaluation suite block an unsafe change.
+* **Fault Injection:** Use the **"Break the bank"** toggle in the Streamlit sidebar to simulate downstream write failures and verify retries/idempotency.
+
+---
+
+## Deployment
+
+`render.yaml` is included for one-click deployment of the Streamlit app on Render. Note that the free tier uses an ephemeral filesystem, so the SQLite database resets on service restart.
+
+---
+
+## Author
+
+**Mekala Rushi Kumar**  
+* GitHub: [Rushikumar-512](https://github.com/Rushikumar-512)
+* LinkedIn: [rushi-kumar-mekala](https://www.linkedin.com/in/rushi-kumar-mekala-4042a83a2)
+* Email: `rushimekala123@gmail.com`
